@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8f6f1">
+    <title>safa — thoughtful things, everyday</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'task/css/storefront.css' %}">
+    <link rel="stylesheet" href="{% static 'task/css/offers.css' %}">
+</head>
+<body>
+    <div class="announcement">A little something for you — enjoy free delivery on orders over ₹2,500 <span>✦</span></div>
+    <header class="site-header">
+        <a class="wordmark" href="{% url 'home' %}" aria-label="Safa home">safa<span>.</span></a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="#shop">Shop all</a>
+            <a href="#collections">Collections</a>
+            <button type="button" data-open-panel="ordersPanel">Orders</button>
+            <button type="button" data-open-panel="accountPanel">Account</button>
+        </nav>
+        <div class="header-actions">
+            <button class="header-icon search-shortcut" type="button" aria-label="Focus product search" data-focus-search><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg></button>
+            <button class="header-icon wishlist-shortcut" type="button" aria-label="Open wishlist" data-open-panel="wishlistPanel"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span class="mini-count">{{ wishlist|length }}</span></button>
+            <button class="bag-button" type="button" data-open-panel="bagPanel"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span>Bag</span><span class="bag-count">{{ cart_count }}</span></button>
+            <button class="mobile-menu" type="button" aria-label="Open menu" data-open-panel="mobilePanel"><span></span><span></span></button>
+        </div>
+    </header>
+
+    {% if messages %}<div class="toast-stack" aria-live="polite">{% for message in messages %}<div class="toast {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>{% endfor %}</div>{% endif %}
+
+    <main>
+        <section class="hero-banner">
+            <div class="hero-copy">
+                <span class="eyebrow"><i></i> THE EVERYDAY EDIT — 2026</span>
+                <h1>Good things,<br><em>well chosen.</em></h1>
+                <p>Thoughtful finds for the way you live, wear and unwind. Made to feel like you.</p>
+                <a class="primary-link" href="#shop">Explore the collection <span>↗</span></a>
+                <div class="hero-footnote"><span class="tiny-star">✳</span> Considered essentials. A little more joy.</div>
+            </div>
+            <div class="hero-art" role="img" aria-label="Curated style and home collection">
+                <div class="hero-image"></div>
+                <div class="hero-note note-top"><span>01 / 06</span><span>THE NEW SEASON</span></div>
+                <div class="hero-sticker"><span>FIND<br>YOUR<br>FEELGOOD</span><b>✳</b></div>
+                <div class="hero-caption"><span>Pieces that make<br>the everyday.</span><span>SCROLL TO EXPLORE ↓</span></div>
+            </div>
+        </section>
+
+        <section class="benefit-strip" aria-label="Store benefits">
+            <span>✳ Made for everyday</span><span>Free delivery over ₹2,500</span><span>Easy 7-day returns</span><span>Thoughtful, always</span>
+        </section>
+
+        <section class="offer-banner" aria-label="Buy two products, get one free offer">
+            <div class="offer-image" role="img" aria-label="A curated fashion and accessories offer"></div>
+            <div class="offer-copy"><span class="eyebrow">A LITTLE EXTRA JOY</span><h2>Buy 2.<br><em>Get 1 free.</em></h2><p>Add any three products to your bag. The lowest-priced item in every group of three is on us.</p><a href="#shop">Pick your three <span>↗</span></a></div>
+            <span class="offer-seal">THIRD<br>ONE’S<br>ON US <b>✳</b></span>
+        </section>
+
+        <section class="collection-section" id="collections">
+            <div class="section-intro"><div><span class="eyebrow">A GOOD PLACE TO START</span><h2>Shop by <em>feeling.</em></h2></div><p>Little rituals, everyday favourites<br>and gifts that just get it.</p></div>
+            <div class="collection-grid">
+                <a href="#shop" class="collection-tile tile-fashion" data-category-link="Clothing"><span class="collection-index">01</span><div><span>THE SOFT SIDE</span><h3>Wear<br>your day.</h3><span class="tile-arrow">↗</span></div></a>
+                <a href="#shop" class="collection-tile tile-home" data-category-link="Home"><span class="collection-index">02</span><div><span>AT YOUR PLACE</span><h3>Make room<br>for slow.</h3><span class="tile-arrow">↗</span></div></a>
+                <a href="#shop" class="collection-tile tile-beauty" data-category-link="Beauty"><span class="collection-index">03</span><div><span>A LITTLE GLOW</span><h3>Your kind<br>of lovely.</h3><span class="tile-arrow">↗</span></div></a>
+            </div>
+        </section>
+
+        <section class="shop-section" id="shop">
+            <div class="shop-heading"><div><span class="eyebrow">GOOD FINDS, RIGHT THIS WAY</span><h2>The feel-good <em>edit.</em></h2></div><span class="results-count">{{ products|length }} lovely finds</span></div>
+            <div class="shop-controls">
+                <div class="category-filters">
+                    <a class="filter-chip {% if selected_category == 'All' %}active{% endif %}" href="{% url 'home' %}{% if query %}?q={{ query|urlencode }}{% endif %}">Everything</a>
+                    {% for value, label in categories %}<a class="filter-chip {% if selected_category == value %}active{% endif %}" href="?category={{ value|urlencode }}{% if query %}&q={{ query|urlencode }}{% endif %}">{{ label }}</a>{% endfor %}
+                </div>
+                <form class="search-form" method="get" action="{% url 'home' %}" role="search">
+                    {% if selected_category != 'All' %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+                    <input id="productSearch" type="search" name="q" value="{{ query }}" placeholder="Search the good stuff…" aria-label="Search products">
+                    <button type="submit">Search</button>
+                    {% if query %}<a class="clear-search" href="{% url 'home' %}{% if selected_category != 'All' %}?category={{ selected_category|urlencode }}{% endif %}" aria-label="Clear search">×</a>{% endif %}
+                </form>
+            </div>
+            {% if query %}<p class="search-status">Showing matches for <strong>“{{ query }}”</strong></p>{% endif %}
+            <div class="product-grid">
+                {% for card in products %}
+                <article class="product-card" style="--card-order:{{ forloop.counter0 }}">
+                    <div class="product-visual">
+                        {% if card.product.image_url %}<img src="{{ card.product.image_url }}" alt="{{ card.product.name }}" loading="lazy">{% else %}<span class="product-emoji">{{ card.product.emoji }}</span>{% endif %}
+                        {% if card.product.badge %}<span class="product-badge">{{ card.product.badge }}</span>{% endif %}
+                        <form method="post" action="{% url 'wishlist_toggle' card.product.id %}" class="wish-form">{% csrf_token %}<button type="submit" class="wish-button {% if card.wished %}is-wished{% endif %}" aria-label="{% if card.wished %}Remove from{% else %}Add to{% endif %} wishlist"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></button></form>
+                        <form method="post" action="{% url 'cart_add' card.product.id %}" class="quick-add">{% csrf_token %}<button type="submit">Add to bag <span>+</span></button></form>
+                    </div>
+                    <div class="product-info"><div class="product-title-line"><h3>{{ card.product.name }}</h3><span class="product-price">₹{{ card.product.price|floatformat:0 }}</span></div><p>{{ card.product.category }} <span>·</span> {{ card.product.description|truncatechars:52 }}</p></div>
+                </article>
+                {% empty %}<div class="no-results"><span>☁</span><h3>No finds just yet.</h3><p>Try a different search or browse everything.</p><a href="{% url 'home' %}">See all products ↗</a></div>{% endfor %}
+            </div>
+        </section>
+
+        <section class="newsletter"><div><span class="eyebrow">A NOTE FROM US</span><h2>Good things in<br>your <em>inbox.</em></h2></div><p>Fresh finds, small joys and the occasional very good surprise.</p><form action="#" onsubmit="event.preventDefault(); this.innerHTML='<span class=\'subscribed\'>You’re on the list — see you soon ✳</span>'"><label class="visually-hidden" for="newsletterEmail">Email address</label><input id="newsletterEmail" type="email" placeholder="Your email address" required><button type="submit" aria-label="Subscribe">↗</button></form><span class="newsletter-decoration">m.</span></section>
+    </main>
+    <footer class="site-footer"><a class="wordmark" href="{% url 'home' %}">safa<span>.</span></a><span>Thoughtful things, everyday. <span>© 2026 safa</span></span><a href="#shop">Back to the good stuff ↑</a></footer>
+
+    <div class="panel-scrim" data-close-panels></div>
+    <aside class="side-panel" id="bagPanel" aria-hidden="true" aria-labelledby="bagTitle"><div class="panel-header"><div><span class="eyebrow">YOUR LITTLE HAUL</span><h2 id="bagTitle">The bag <span>({{ cart_count }})</span></h2></div><button class="panel-close" type="button" data-close-panels aria-label="Close bag">×</button></div>
+        {% if cart_items %}<div class="panel-scroll"><form method="post" action="{% url 'cart_update' %}" id="cartUpdateForm">{% csrf_token %}{% for line in cart_items %}<div class="cart-line"><div class="cart-thumb">{% if line.product.image_url %}<img src="{{ line.product.image_url }}" alt="">{% else %}{{ line.product.emoji }}{% endif %}</div><div class="cart-line-info"><strong>{{ line.product.name }}</strong><span>₹{{ line.product.price|floatformat:0 }}</span>{% if line.free_quantity %}<span class="free-item-note">{{ line.free_quantity }} free with this offer</span>{% endif %}<div class="quantity-control"><button type="button" data-quantity-step="-1" data-target="id_quantity_{{ line.product.id }}">−</button><input id="id_quantity_{{ line.product.id }}" name="quantity_{{ line.product.id }}" type="number" min="0" max="{{ line.product.stock }}" value="{{ line.quantity }}" aria-label="Quantity for {{ line.product.name }}"><button type="button" data-quantity-step="1" data-target="id_quantity_{{ line.product.id }}">+</button><span class="remove-hint">set 0 to remove</span></div></div><strong class="line-total">₹{{ line.line_total|floatformat:0 }}</strong></div>{% endfor %}<button class="update-bag" type="submit">Update bag quantities</button></form>
+            <div class="bag-total"><span>Subtotal</span><strong>₹{{ cart_subtotal|floatformat:0 }}</strong>{% if cart_discount %}<span class="offer-saving">Buy 2, get 1 free</span><strong class="offer-saving">−₹{{ cart_discount|floatformat:0 }}</strong>{% endif %}<span class="amount-due-label">You pay</span><strong class="amount-due">₹{{ cart_total|floatformat:0 }}</strong><small>Delivery calculated at checkout.</small></div>
+            <form class="checkout-form" method="post" action="{% url 'checkout' %}">{% csrf_token %}<h3>Where should we send it?</h3><label for="checkoutName">Full name</label><input id="checkoutName" name="full_name" value="{% if account %}{{ account.full_name }}{% endif %}" autocomplete="name" required><div class="checkout-row"><div><label for="checkoutEmail">Email</label><input id="checkoutEmail" name="email" type="email" value="{% if account %}{{ account.email }}{% endif %}" autocomplete="email" required></div><div><label for="checkoutPhone">Phone</label><input id="checkoutPhone" name="phone" type="tel" value="{% if account %}{{ account.phone }}{% endif %}" autocomplete="tel" required></div></div><label for="checkoutAddress">Delivery address</label><textarea id="checkoutAddress" name="shipping_address" rows="3" required>{% if addresses %}{{ addresses.0.line }}, {{ addresses.0.city }}, {{ addresses.0.state }} {{ addresses.0.postal_code }}{% endif %}</textarea><button class="checkout-button" type="submit">Place order <span>· ₹{{ cart_total|floatformat:0 }}</span><b>↗</b></button><p class="checkout-note">Demo checkout — no payment is collected.</p></form>
+        </div>{% else %}<div class="panel-empty"><span>♡</span><h3>Your bag is taking a breather.</h3><p>Add something you love and it’ll be waiting here.</p><button type="button" class="text-action" data-close-panels>Keep browsing ↗</button></div>{% endif %}
+    </aside>
+
+    <aside class="side-panel" id="wishlistPanel" aria-hidden="true" aria-labelledby="wishlistTitle"><div class="panel-header"><div><span class="eyebrow">SAVED FOR A LITTLE LATER</span><h2 id="wishlistTitle">Your wishlist <span>({{ wishlist|length }})</span></h2></div><button class="panel-close" type="button" data-close-panels aria-label="Close wishlist">×</button></div><div class="panel-scroll">{% for saved in wishlist %}<div class="saved-line"><div class="cart-thumb">{% if saved.product.image_url %}<img src="{{ saved.product.image_url }}" alt="">{% else %}{{ saved.product.emoji }}{% endif %}</div><div class="cart-line-info"><strong>{{ saved.product.name }}</strong><span>₹{{ saved.product.price|floatformat:0 }}</span></div><form method="post" action="{% url 'cart_add' saved.product.id %}">{% csrf_token %}<button class="small-add" type="submit">Add</button></form><form method="post" action="{% url 'wishlist_toggle' saved.product.id %}">{% csrf_token %}<button class="remove-saved" type="submit" aria-label="Remove from wishlist">×</button></form></div>{% empty %}<div class="panel-empty"><span>♡</span><h3>Keep the good ones close.</h3><p>Tap the heart on anything you love to save it here.</p><button type="button" class="text-action" data-close-panels>Discover the edit ↗</button></div>{% endfor %}</div></aside>
+
+    <aside class="side-panel account-panel" id="accountPanel" aria-hidden="true" aria-labelledby="accountTitle"><div class="panel-header"><div><span class="eyebrow">YOUR LITTLE CORNER</span><h2 id="accountTitle">Your account</h2></div><button class="panel-close" type="button" data-close-panels aria-label="Close account">×</button></div><div class="panel-scroll"><div class="account-intro"><span class="avatar">{% if account and account.full_name %}{{ account.full_name|first|upper }}{% else %}✳{% endif %}</span><div><strong>{% if account and account.full_name %}Hello, {{ account.full_name }}{% else %}Hello, lovely{% endif %}</strong><p>Manage your details and delivery addresses.</p></div></div>
+        <div class="account-block"><div class="block-heading"><h3>Personal details</h3><button type="button" class="edit-link" data-edit-account>Edit details</button></div><form class="account-form" method="post" action="{% url 'account_save' %}">{% csrf_token %}<label for="accountName">Full name</label><input id="accountName" name="full_name" value="{% if account %}{{ account.full_name }}{% endif %}" required><label for="accountEmail">Email address</label><input id="accountEmail" name="email" type="email" value="{% if account %}{{ account.email }}{% endif %}" required><label for="accountPhone">Phone number</label><input id="accountPhone" name="phone" type="tel" value="{% if account %}{{ account.phone }}{% endif %}"><button class="outline-submit" type="submit">Save changes</button></form></div>
+        <div class="account-block"><div class="block-heading"><h3>Saved addresses <span>({{ addresses|length }})</span></h3><button type="button" class="edit-link" data-toggle-address>+ Add address</button></div>{% for address in addresses %}<div class="address-card"><span class="address-label">{{ address.label }}</span><strong>{{ address.recipient }}</strong><p>{{ address.line }}<br>{{ address.city }}, {{ address.state }} {{ address.postal_code }}</p></div>{% empty %}<p class="muted-copy">No saved addresses yet. Add one for a quicker checkout.</p>{% endfor %}<form class="address-form" method="post" action="{% url 'address_add' %}" hidden>{% csrf_token %}<label for="addressLabel">Address label</label><input id="addressLabel" name="label" placeholder="Home, work…"><label for="addressRecipient">Recipient name</label><input id="addressRecipient" name="recipient" required><label for="addressLine">Street address</label><textarea id="addressLine" name="line" rows="2" required></textarea><div class="checkout-row"><div><label for="addressCity">City</label><input id="addressCity" name="city" required></div><div><label for="addressState">State</label><input id="addressState" name="state" required></div></div><label for="addressPostal">PIN code</label><input id="addressPostal" name="postal_code" inputmode="numeric" required><button class="outline-submit" type="submit">Save address</button></form></div>
+        <form method="post" action="{% url 'account_remove' %}" class="remove-account-form" data-confirm-account>{% csrf_token %}<button type="submit">Remove account</button><p>This removes this browser’s saved profile, wishlist and order history.</p></form>
+    </div></aside>
+
+    <aside class="side-panel orders-panel" id="ordersPanel" aria-hidden="true" aria-labelledby="ordersTitle"><div class="panel-header"><div><span class="eyebrow">YOUR STORY SO FAR</span><h2 id="ordersTitle">Orders</h2></div><button class="panel-close" type="button" data-close-panels aria-label="Close orders">×</button></div><div class="panel-scroll">{% for order in orders %}<article class="order-card"><div class="order-top"><div><span class="order-number">ORDER #{{ order.id }}</span><span class="order-date">{{ order.created_at|date:'d M Y' }}</span></div><span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span></div><div class="order-items">{% for item in order.items.all %}<div><span>{{ item.quantity }} × {{ item.product_name }}{% if item.free_quantity %} · {{ item.free_quantity }} free{% endif %}</span><strong>₹{{ item.line_total|floatformat:0 }}</strong></div>{% endfor %}</div><div class="order-bottom"><strong>Total <span>₹{{ order.total|floatformat:0 }}</span></strong><div class="order-actions"><form method="post" action="{% url 'order_action' order.id 'return' %}">{% csrf_token %}<button type="submit" {% if order.status != 'placed' %}disabled{% endif %}>Return</button></form><form method="post" action="{% url 'order_action' order.id 'exchange' %}">{% csrf_token %}<button type="submit" {% if order.status != 'placed' %}disabled{% endif %}>Exchange</button></form><form method="post" action="{% url 'order_action' order.id 'remove' %}" data-confirm-order>{% csrf_token %}<button class="remove-order" type="submit">Remove</button></form></div></div></article>{% empty %}<div class="panel-empty"><span>↗</span><h3>Your next favourite is out there.</h3><p>Once you place an order, the details will show up here.</p><button type="button" class="text-action" data-close-panels>Find something good ↗</button></div>{% endfor %}</div></aside>
+
+    <aside class="side-panel mobile-panel" id="mobilePanel" aria-hidden="true"><div class="panel-header"><a class="wordmark" href="{% url 'home' %}">safa<span>.</span></a><button class="panel-close" type="button" data-close-panels aria-label="Close menu">×</button></div><div class="mobile-links"><a href="#shop" data-close-panels>Shop all</a><a href="#collections" data-close-panels>Collections</a><button type="button" data-open-panel="ordersPanel">Orders</button><button type="button" data-open-panel="accountPanel">Account</button><button type="button" data-open-panel="wishlistPanel">Wishlist</button><button type="button" data-open-panel="bagPanel">Bag ({{ cart_count }})</button></div></aside>
+
+    <script>
+        const panels = [...document.querySelectorAll('.side-panel')];
+        const scrim = document.querySelector('.panel-scrim');
+        function closePanels() { panels.forEach(panel => { panel.classList.remove('is-open'); panel.setAttribute('aria-hidden', 'true'); }); scrim.classList.remove('is-visible'); document.body.classList.remove('panel-open'); }
+        function openPanel(id) { closePanels(); const panel = document.getElementById(id); if (!panel) return; panel.classList.add('is-open'); panel.setAttribute('aria-hidden', 'false'); scrim.classList.add('is-visible'); document.body.classList.add('panel-open'); }
+        document.querySelectorAll('[data-open-panel]').forEach(button => button.addEventListener('click', () => openPanel(button.dataset.openPanel)));
+        document.querySelectorAll('[data-close-panels]').forEach(button => button.addEventListener('click', closePanels));
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') closePanels(); });
+        document.querySelector('[data-focus-search]')?.addEventListener('click', () => { document.getElementById('productSearch').focus(); document.getElementById('shop').scrollIntoView({ behavior: 'smooth' }); });
+        document.querySelectorAll('[data-quantity-step]').forEach(button => button.addEventListener('click', () => { const input = document.getElementById(button.dataset.target); const max = Number(input.max) || 999; input.value = Math.max(0, Math.min(max, Number(input.value) + Number(button.dataset.quantityStep))); }));
+        document.querySelectorAll('[data-category-link]').forEach(link => link.addEventListener('click', event => { event.preventDefault(); const url = new URL(window.location.href); url.searchParams.set('category', link.dataset.categoryLink); url.hash = 'shop'; window.location.href = url.toString(); }));
+        document.querySelector('[data-edit-account]')?.addEventListener('click', () => document.querySelector('.account-form input')?.focus());
+        document.querySelector('[data-toggle-address]')?.addEventListener('click', event => { const form = document.querySelector('.address-form'); form.hidden = !form.hidden; event.currentTarget.textContent = form.hidden ? '+ Add address' : 'Cancel'; if (!form.hidden) form.querySelector('input')?.focus(); });
+        document.querySelector('[data-confirm-account]')?.addEventListener('submit', event => { if (!confirm('Remove this account and its saved order history from this browser?')) event.preventDefault(); });
+        document.querySelectorAll('[data-confirm-order]').forEach(form => form.addEventListener('submit', event => { if (!confirm('Remove this order from your history?')) event.preventDefault(); }));
+        window.setTimeout(() => document.querySelectorAll('.toast').forEach(toast => { toast.classList.add('toast-out'); window.setTimeout(() => toast.remove(), 400); }), 4200);
+    </script>
+</body>
+</html>

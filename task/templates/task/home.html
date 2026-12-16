@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshCart — Shopping List</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'task/css/style.css' %}">
+</head>
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="{% url 'home' %}" aria-label="FreshCart home">
+                <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2.4 9.2a2 2 0 002 1.5h7.8a2 2 0 001.9-1.4L21 8H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span>
+                <span>Fresh<span>Cart</span></span>
+            </a>
+            <button class="new-task-button" type="button" data-open-create><span class="button-plus">+</span><span>Add Item</span></button>
+        </header>
+
+        <section class="hero">
+            <div><p class="eyebrow">MY GROCERY LIST</p><h1>Shopping <span>List</span></h1><p class="hero-copy">Everything you need, neatly in one basket.</p></div>
+            <div class="stats" aria-label="Shopping summary">
+                <div class="stat"><strong>{{ total }}</strong><span>Items</span></div>
+                <div class="stat stat-pending"><strong>{{ pending }}</strong><span>To buy</span></div>
+                <div class="stat stat-complete"><strong>{{ completed }}</strong><span>Bought</span></div>
+            </div>
+        </section>
+
+        <section class="task-section">
+            <div class="section-heading"><h2>Shopping items</h2><span class="task-count">{{ total }} item{{ total|pluralize }}</span></div>
+            <div class="task-list">
+                {% for task in tasks %}
+                <article class="task-card{% if task.completed %} is-complete{% endif %}" style="--delay: {{ forloop.counter0 }}">
+                    <form method="post" action="{% url 'task_toggle' task.id %}" class="complete-form">
+                        {% csrf_token %}
+                        <button class="check-button" type="submit" aria-label="{% if task.completed %}Move back to shopping list{% else %}Mark as bought{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4 4L19 7"/></svg></button>
+                    </form>
+                    <div class="task-body">
+                        <div class="item-heading"><h3>{{ task.title }}</h3><span class="quantity-badge">×{{ task.quantity }}</span></div>
+                        <p><span class="category-pill">{{ task.category }}</span>{% if task.description %} · {{ task.description }}{% endif %}</p>
+                    </div>
+                    <div class="task-actions">
+                        <button class="icon-button edit-button" type="button" aria-label="Edit item" data-edit-id="{{ task.id }}" data-edit-title="{{ task.title|escape }}" data-edit-description="{{ task.description|escape }}" data-edit-category="{{ task.category|escape }}" data-edit-quantity="{{ task.quantity }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L8 18l-4 1 1-4z"/></svg></button>
+                        <button class="icon-button delete-button" type="button" aria-label="Delete item" data-delete-id="{{ task.id }}" data-delete-title="{{ task.title|escape }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6M10 11v6M14 11v6"/></svg></button>
+                    </div>
+                </article>
+                {% empty %}
+                <div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2.4 9.2a2 2 0 002 1.5h7.8a2 2 0 001.9-1.4L21 8H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></div><h3>Your basket is empty</h3><p>Add items for your next shop.</p><button type="button" class="empty-button" data-open-create>+ Add your first item</button></div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-backdrop" id="taskModal" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <button class="modal-close" type="button" data-close-modal aria-label="Close">×</button>
+            <p class="modal-kicker" id="modalKicker">NEW SHOPPING ITEM</p><h2 id="modalTitle">Add to your basket</h2>
+            <form id="taskForm" method="post" action="{% url 'task_create' %}">
+                {% csrf_token %}
+                <label for="taskTitle">Item name</label><input id="taskTitle" name="title" type="text" maxlength="200" placeholder="e.g. Fresh tomatoes" required>
+                <div class="form-grid"><div><label for="taskCategory">Category</label><select id="taskCategory" name="category"><option>Fruits &amp; Vegetables</option><option>Dairy &amp; Eggs</option><option>Bakery</option><option>Pantry</option><option>Frozen</option><option>Household</option><option selected>Other</option></select></div><div><label for="taskQuantity">Quantity</label><input id="taskQuantity" name="quantity" type="number" min="1" max="999" value="1" required></div></div>
+                <label for="taskDescription">Notes <span>Optional</span></label><textarea id="taskDescription" name="description" rows="3" placeholder="Brand, size, or store details..."></textarea>
+                <div class="modal-actions"><button class="cancel-button" type="button" data-close-modal>Cancel</button><button class="save-button" type="submit"><span id="saveButtonText">Add item</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="deleteModal" aria-hidden="true">
+        <div class="modal delete-modal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+            <div class="delete-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6M10 11v6M14 11v6"/></svg></div>
+            <h2 id="deleteTitle">Remove this item?</h2><p id="deleteMessage">This item will be removed from your basket.</p>
+            <form id="deleteForm" method="post">{% csrf_token %}<div class="modal-actions"><button class="cancel-button" type="button" data-close-delete>Keep item</button><button class="delete-confirm-button" type="submit">Remove item</button></div></form>
+        </div>
+    </div>
+
+    <script>
+        const taskModal = document.getElementById('taskModal'), taskForm = document.getElementById('taskForm'), titleInput = document.getElementById('taskTitle'), descriptionInput = document.getElementById('taskDescription'), categoryInput = document.getElementById('taskCategory'), quantityInput = document.getElementById('taskQuantity');
+        function openCreateModal(){taskForm.action='{% url "task_create" %}';taskForm.reset();quantityInput.value=1;categoryInput.value='Other';document.getElementById('modalKicker').textContent='NEW SHOPPING ITEM';document.getElementById('modalTitle').textContent='Add to your basket';document.getElementById('saveButtonText').textContent='Add item';taskModal.classList.add('is-open');taskModal.setAttribute('aria-hidden','false');setTimeout(()=>titleInput.focus(),220)}
+        function closeTaskModal(){taskModal.classList.remove('is-open');taskModal.setAttribute('aria-hidden','true')}
+        document.querySelectorAll('[data-open-create]').forEach(b=>b.addEventListener('click',openCreateModal));
+        document.querySelectorAll('[data-close-modal]').forEach(b=>b.addEventListener('click',closeTaskModal));
+        document.querySelectorAll('[data-edit-id]').forEach(button => {
+            button.addEventListener('click', () => {
+                taskForm.action = `/tasks/${button.dataset.editId}/update/`;
+                titleInput.value = button.dataset.editTitle;
+                descriptionInput.value = button.dataset.editDescription;
+                categoryInput.value = button.dataset.editCategory;
+                quantityInput.value = button.dataset.editQuantity;
+                document.getElementById('modalKicker').textContent = 'UPDATE SHOPPING ITEM';
+                document.getElementById('modalTitle').textContent = 'Edit basket item';
+                document.getElementById('saveButtonText').textContent = 'Save changes';
+                taskModal.classList.add('is-open');
+                taskModal.setAttribute('aria-hidden', 'false');
+                setTimeout(() => titleInput.focus(), 220);
+            });
+        });
+        const deleteModal=document.getElementById('deleteModal'),deleteForm=document.getElementById('deleteForm');
+        document.querySelectorAll('[data-delete-id]').forEach(b=>b.addEventListener('click',()=>{deleteForm.action=`/tasks/${b.dataset.deleteId}/delete/`;document.getElementById('deleteMessage').textContent=`“${b.dataset.deleteTitle}” will be removed from your basket.`;deleteModal.classList.add('is-open');deleteModal.setAttribute('aria-hidden','false')}));
+        function closeDeleteModal(){deleteModal.classList.remove('is-open');deleteModal.setAttribute('aria-hidden','true')}
+        document.querySelectorAll('[data-close-delete]').forEach(b=>b.addEventListener('click',closeDeleteModal));
+        taskModal.addEventListener('click',e=>{if(e.target===taskModal)closeTaskModal()});deleteModal.addEventListener('click',e=>{if(e.target===deleteModal)closeDeleteModal()});
+        document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeTaskModal();closeDeleteModal()}});
+        taskForm.addEventListener('submit', () => {
+            const saveButton = taskForm.querySelector('.save-button');
+            saveButton.disabled = true;
+            saveButton.querySelector('span').textContent = 'Saving...';
+        });
+    </script>
+</body>
+</html>
